@@ -62,6 +62,24 @@ void CreateTriangle()
     }
 }
 
+void CreateOBJ() 
+{
+    Mesh *obj1 = new Mesh();
+    bool loaded = obj1->CreateMeshFromOBJ("Models/suzanne.obj");
+
+    if (loaded)
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            meshList.push_back(obj1);
+        }
+    }
+    else
+    {
+        std::cout << "OBJ failed to load" << std::endl;
+    }
+}
+
 void CreateShaders()
 {
     Shader *shader1 = new Shader();
@@ -102,7 +120,7 @@ int main()
     mainWindow = Window(WIDTH, HEIGHT, 3, 3);
     mainWindow.initialise();
 
-    CreateTriangle();
+    CreateOBJ();
     CreateShaders();
 
     float deltaTime = 0.0f;
@@ -125,7 +143,7 @@ int main()
     // glm::mat4 projection = glm::ortho(-4.0f, 4.0f, -3.0f, 3.0f, 0.1f, 100.0f);
 
     //texture
-    unsigned int texture1, texture2;
+    unsigned int texture1;
     glGenTextures(1, &texture1);
     glBindTexture(GL_TEXTURE_2D, texture1);
 
@@ -135,7 +153,7 @@ int main()
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
     int width1, height1, nrChannels1;
-    unsigned char *data1 = stbi_load("Textures/cloth.jpg", &width1, &height1, &nrChannels1, 0);
+    unsigned char *data1 = stbi_load("Textures/uvmap.png", &width1, &height1, &nrChannels1, 0);
     
     if (!data1) 
     {
@@ -157,38 +175,6 @@ int main()
         glGenerateMipmap(GL_TEXTURE_2D);
         stbi_image_free(data1);
     }
-
-    // glGenTextures(1, &texture2);
-    // glBindTexture(GL_TEXTURE_2D, texture2);
-
-    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-    // int width2, height2, nrChannels2;
-    // unsigned char *data2 = stbi_load("Textures/paper.png", &width2, &height2, &nrChannels2, 0);
-    
-    // if (!data2) 
-    // {
-    //     std::cout << "Failed to load texture" << std::endl;
-    // }
-    // else    
-    // {
-    //     GLenum format = GL_RGB;
-    //     if (nrChannels2 == 1) 
-    //         format = GL_RED;
-    //     else if (nrChannels2 == 3)
-    //         format = GL_RGB;
-    //     else if (nrChannels2 == 4)
-    //         format = GL_RGBA;
-        
-    //     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        
-    //     glTexImage2D(GL_TEXTURE_2D, 0, format, width2, height2, 0, format, GL_UNSIGNED_BYTE, data2);
-    //     glGenerateMipmap(GL_TEXTURE_2D);
-    //     stbi_image_free(data2);
-    // }
 
     // Loop until window closed
     while (!mainWindow.getShouldClose())
@@ -279,14 +265,8 @@ int main()
             GLuint uniformTexture1 = shaderList[0]->GetUniformLocation("texture1");
             glUniform1i(uniformTexture1, 0);
 
-            // GLuint uniformTexture2 = shaderList[0]->GetUniformLocation("texture2");
-            // glUniform1i(uniformTexture2, 1);
-
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, texture1);
-
-            // glActiveTexture(GL_TEXTURE1);
-            // glBindTexture(GL_TEXTURE_2D, texture2);
             
             meshList[i]->RenderMesh();
         }
